@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Weihnachtsgeschenk: Traunstein & Fips-Taxi</title>
+  <style>
+    :root {
+      --bg-dark: #0f1c26;
+      --bg-mid: #1a3040;
+      --card: rgba(255, 255, 255, 0.94);
+      --card-soft: #f3f7fa;
+      --ink: #16242f;
+      --muted: #526778;
+      --accent: #b83b3b;       /* Weihnachtliches Alpen-Rot */
+      --accent-2: #1f6f78;     /* Traunsee-Petrol */
+      --gold: #d9a441;
+      --radius: 22px;
+      --shadow: 0 18px 45px rgba(7, 17, 25, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(165deg, var(--bg-dark) 0%, var(--bg-mid) 55%, #2b4c63 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Schneeflocken */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.78);
+      animation: fall linear infinite;
+      user-select: none;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(108vh) rotate(360deg);
+      }
+    }
+
+    /* Intro / Umschlag */
+    .envelope-screen {
+      position: relative;
+      z-index: 5;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+    }
+
+    .envelope-btn {
+      width: min(340px, 90vw);
+      border: 0;
+      border-radius: 28px;
+      padding: 34px 24px;
+      background: linear-gradient(145deg, #c94646, #8f2424);
+      color: #fff;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.96);
+    }
+
+    .envelope-icon {
+      font-size: 3.4rem;
+      display: block;
+      margin-bottom: 12px;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .envelope-btn strong {
+      display: block;
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+
+    .envelope-btn span {
+      font-size: 0.95rem;
+      opacity: 0.92;
+    }
+
+    /* Haupt-App */
+    .app {
+      position: relative;
+      z-index: 3;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 18px 16px calc(92px + env(safe-area-inset-bottom));
+      display: none;
+    }
+
+    .app.active {
+      display: block;
+      animation: fadeUp 0.55s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: linear-gradient(155deg, rgba(255,255,255,0.97), rgba(235,244,249,0.95));
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "⛰️";
+      position: absolute;
+      right: -12px;
+      bottom: -18px;
+      font-size: 6rem;
+      opacity: 0.09;
+      pointer-events: none;
+    }
+
+    .hero h1 {
+      margin: 6px 0 8px;
+      font-size: 1.65rem;
+      line-height: 1.18;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+
+    .love-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff5f5;
+      border: 1px solid #f6d1d1;
+    }
+
+    .love-quote {
+      font-weight: 600;
+      color: #8f2424;
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .heart-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease;
+    }
+
+    .heart-btn:active {
+      transform: scale(0.94);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Interaktive Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 8px;
+      background: var(--card-soft);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-2);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(31, 111, 120, 0.28);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card-soft);
+      border-radius: 16px;
+      padding: 14px;
+      line-height: 1.55;
+      font-size: 0.95rem;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* Akkordeon / Highlights */
+    .accordion-item {
+      border-radius: 15px;
+      background: var(--card-soft);
+      margin-bottom: 9px;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 14px 15px;
+      text-align: left;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 15px 14px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .accordion-item.open .accordion-body {
+      display: block;
+    }
+
+    .accordion-item.open .chev {
+      transform: rotate(180deg);
+    }
+
+    .chev {
+      transition: transform 0.2s ease;
+    }
+
+    /* Checkliste */
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--card-soft);
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.95rem;
+    }
+
+    .check-item input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent-2);
+      flex-shrink: 0;
+    }
+
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Bonus-Gutschein */
+    .scratch-box {
+      text-align: center;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff4d6, #ffe3a3);
+      border: 1px solid #e6be6a;
+    }
+
+    .reveal-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 20px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .secret-note {
+      display: none;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #16242f;
+    }
+
+    .secret-note.shown {
+      display: block;
+    }
+
+    /* Fixierte Mobile-Leiste */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 6px;
+      padding: 7px;
+      border-radius: 999px;
+      background: rgba(15, 28, 38, 0.9);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+
+    .bottom-nav a {
+      color: #dce8f0;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    .bottom-nav a:hover, .bottom-nav a:focus {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+    }
+
+    /* Konfetti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      z-index: 30;
+      pointer-events: none;
+      animation: confettiFall 2.2s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <!-- Umschlag-Startbildschirm -->
+  <section class="envelope-screen" id="envelopeScreen">
+    <div class="badge">🎄 Frohe Weihnachten, Mamsti & Papsti</div>
+    <button class="envelope-btn" id="openGiftBtn" type="button">
+      <span class="envelope-icon">🎁</span>
+      <strong>Geschenk öffnen</strong>
+    </button>
+  </section>
+
+  <!-- Hauptseite -->
+  <main class="app" id="giftApp">
+    <header class="hero" id="top">
+      <h1>Gemeinsam auf den Traunstein</h1>
+      <p>Eine Wanderung mit uns beiden – und Fips übernimmt den kompletten den Taxi Dienst.</p>
+
+      <div class="love-box">
+        <p class="love-quote">❤️ Wir haben euch wirklich lieb – danke für alles!</p>
+        <button class="heart-btn" id="heartBtn" type="button">
+          <span>💖</span>
+          <span>Herz schicken</span>
+          <strong id="heartCount">0</strong>
+        </button>
+      </div>
+    </header>
+
+    <section class="card" id="details">
+      <h2>Die Infos</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="hike" type="button">Wanderung</button>
+        <button class="tab-btn" data-tab="taxi" type="button">Fips-Taxi</button>
+        <button class="tab-btn" data-tab="love" type="button">Wichtig!</button>
+      </div>
+
+      <div class="panel active" id="panel-hike">
+        <strong>Bergtour mit uns:</strong> Wir gehen in eurem Tempo über den Klettersteig.
+      </div>
+      <div class="panel" id="panel-taxi">
+        <strong>VIP-Taxi Dienst:</strong> Fips holt euch pünktlich ab, fährt euch entspannt zum Startpunkt und nach der Tour wieder heim.
+      </div>
+      <div class="panel" id="panel-love">
+        <strong>Das Wichtigste:</strong> Kein Stress!
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button">
+          <span>Frühstück</span>
+          <span class="chev">⌄</span>
+        </button>
+        <div class="accordion-body">
+          Frühstück in Linz beim Haubis(vielleicht sogar mit Lachs Brötchen)
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <button class="accordion-trigger" type="button">
+          <span>Jause</span>
+          <span class="chev">⌄</span>
+        </button>
+        <div class="accordion-body">
+          Ich und Fips kümmern uns um die Jause am Gipfel.
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="checklist">
+      <h2>🎒 Interaktive Packliste</h2>
+      <div class="checklist" id="checklistBox"></div>
+    </section>
+
+    <section class="card" id="bonus">
+      <h2>Bonus</h2>
+      <div class="scratch-box">
+        <button class="reveal-btn" id="revealBtn" type="button">Bonus aufdecken</button>
+        <div class="secret-note" id="secretNote">
+          Nach der Wanderung gibts noch Essen beim Leburger auf uns – und wir haben euch wirklich lieb!
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Schnellnavigation">
+    <a href="#top">Start</a>
+    <a href="#details">Tour</a>
+    <a href="#checklist">Liste</a>
+    <a href="#bonus">Bonus</a>
+  </nav>
+
+  <script>
+    // Schneeflocken erzeugen
+    const snowLayer = document.getElementById("snowLayer");
+    const flakes = ["❄", "❅", "•"];
+    for (let i = 0; i < 26; i++) {
+      const el = document.createElement("span");
+      el.className = "flake";
+      el.textContent = flakes[i % flakes.length];
+      el.style.left = Math.random() * 100 + "vw";
+      el.style.fontSize = (10 + Math.random() * 14) + "px";
+      el.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+      el.style.animationDuration = (7 + Math.random() * 9) + "s";
+      el.style.animationDelay = (-Math.random() * 10) + "s";
+      snowLayer.appendChild(el);
+    }
+
+    function launchConfetti(amount = 36) {
+      const colors = ["#e63946", "#f4a261", "#2a9d8f", "#ffd166", "#ffffff"];
+      for (let i = 0; i < amount; i++) {
+        const c = document.createElement("div");
+        c.className = "confetti";
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.background = colors[i % colors.length];
+        c.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        c.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3200);
+      }
+    }
+
+    // Geschenk öffnen
+    const envelopeScreen = document.getElementById("envelopeScreen");
+    const giftApp = document.getElementById("giftApp");
+    document.getElementById("openGiftBtn").addEventListener("click", () => {
+      envelopeScreen.style.display = "none";
+      giftApp.classList.add("active");
+      launchConfetti(48);
+    });
+
+    // Herz-Zähler
+    let hearts = Number(localStorage.getItem("traunstein_hearts") || 0);
+    const heartCount = document.getElementById("heartCount");
+    heartCount.textContent = hearts;
+    document.getElementById("heartBtn").addEventListener("click", () => {
+      hearts += 1;
+      heartCount.textContent = hearts;
+      localStorage.setItem("traunstein_hearts", String(hearts));
+      launchConfetti(14);
+    });
+
+    // Tabs
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      hike: document.getElementById("panel-hike"),
+      taxi: document.getElementById("panel-taxi"),
+      love: document.getElementById("panel-love")
+    };
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.values(panels).forEach((p) => p.classList.remove("active"));
+        panels[btn.dataset.tab].classList.add("active");
+      });
+    });
+
+    // Akkordeon
+    document.querySelectorAll(".accordion-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        trigger.parentElement.classList.toggle("open");
+      });
+    });
+
+    // Packliste mit localStorage
+    const items = [
+      "Wanderschuhe mit gutem Profil",
+      "Jacke",
+      "Wasserflasche",
+      "evtl Sonnenbrille oder Sonnencreme",
+      "Handy mit vollem Akku"
+    ];
+    const savedChecks = JSON.parse(localStorage.getItem("traunstein_checks") || "{}");
+    const box = document.getElementById("checklistBox");
+
+    items.forEach((label, idx) => {
+      const row = document.createElement("label");
+      row.className = "check-item" + (savedChecks[idx] ? " done" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = Boolean(savedChecks[idx]);
+      const span = document.createElement("span");
+      span.textContent = label;
+      cb.addEventListener("change", () => {
+        savedChecks[idx] = cb.checked;
+        row.classList.toggle("done", cb.checked);
+        localStorage.setItem("traunstein_checks", JSON.stringify(savedChecks));
+      });
+      row.append(cb, span);
+      box.appendChild(row);
+    });
+
+    // Bonus aufdecken
+    document.getElementById("revealBtn").addEventListener("click", () => {
+      document.getElementById("secretNote").classList.add("shown");
+      launchConfetti(28);
+    });
+  </script>
+</body>
+</html>
